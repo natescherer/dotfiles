@@ -23,6 +23,8 @@ the helpers they do have, such as the one VS Code sets up in devcontainers */}}
 {{- if eq .chezmoi.os "linux" }}
     credentialStore = secretservice
 {{- end }}
+    # The below is not a typo, this resets any helpers that might come along with Git installs, like Homebrew-installed Git
+    helper =
     helper = {{ lookPath "git-credential-manager" }}
 {{- end }}
 [credential "https://dev.azure.com"]
