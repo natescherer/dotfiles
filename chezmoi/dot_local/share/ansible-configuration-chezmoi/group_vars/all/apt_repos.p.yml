@@ -20,10 +20,10 @@ apt_repos_personal:
       - docker-ce
       - docker-ce-cli
       - docker-compose-plugin
-  - name: protonvpn
-    uris: https://repo.protonvpn.com/debian
+  - name: mullvad
+    uris: https://repository.mullvad.net/deb/stable
     suites: stable
     components: main
-    signed_by: https://repo.protonvpn.com/debian/public_key.asc
+    signed_by: https://repository.mullvad.net/deb/mullvad-keyring.asc
     packages:
-      - proton-vpn-gnome-desktop
+      - mullvad-vpn

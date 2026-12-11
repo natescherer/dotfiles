@@ -12,7 +12,7 @@ homebrew_casks_personal:
   - discord
   - docker-desktop
   - localsend
+  - mullvad-vpn
   - obsidian
   - proton-drive
-  - protonvpn
   - thunderbird

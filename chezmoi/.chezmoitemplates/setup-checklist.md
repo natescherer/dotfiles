@@ -119,7 +119,7 @@ file is only written once.
 - [ ] Ghostty
   - [ ] Enable self update
 {{- end }}
-- [ ] Proton VPN
+- [ ] Mullvad VPN
   - [ ] Set to run on startup
 {{- if eq $os "windows" }}
 - [ ] NVIDIA App
@@ -149,13 +149,13 @@ file is only written once.
 - [ ] Dolby Access
 {{- end }}
 - [ ] Microsoft 365
+- [ ] Mullvad VPN
 - [ ] Netflix
 {{- if ne $os "linux" }}
 - [ ] Paprika
 {{- end }}
 - [ ] Paramount+
 - [ ] Prime Video
-- [ ] Proton VPN
 - [ ] VSCode
 {{- if eq $os "windows" }}
 

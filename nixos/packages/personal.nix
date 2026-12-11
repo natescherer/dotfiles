@@ -16,7 +16,6 @@ in {
       pkgs.bitwarden-desktop
       pkgs.discord
       pkgs.obsidian
-      pkgs.proton-vpn
       pkgs.slack
       pkgs.thunderbird
       pkgs.ticktick
@@ -26,6 +25,12 @@ in {
     programs.localsend = {
       enable = true;
       openFirewall = true;
+    };
+
+    # The default package is the CLI only; this one adds the GUI.
+    services.mullvad-vpn = {
+      enable = true;
+      package = pkgs.mullvad-vpn;
     };
 
     # Yubico Authenticator reaches the key through this.
