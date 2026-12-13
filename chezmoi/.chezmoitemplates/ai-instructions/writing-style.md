@@ -45,3 +45,15 @@ and precision win.
   colons, and semicolons.
 - Use the "this, not that" contrastive format only when it adds real,
   specific value, not as a default rhetorical habit.
+
+### Command blocks
+
+- Make every command block in docs paste-and-run: it must work exactly as written when pasted
+  into a terminal. Never open a block with `cd <placeholder>` or put a path the reader must
+  edit inside it. Name the working directory in the step's prose instead ("In Repo A's clone,
+  run:").
+- When a command needs a value only the reader knows, have them set it once in a variable in
+  its own block (`ORG=<org>`), then refer to `$ORG` in the blocks that follow, so those still
+  paste as is.
+- In Zensical or Material for MkDocs docs, name a block's working directory in its title
+  (```` ```sh title="In Repo A's clone" ````) rather than in a `cd` line.
