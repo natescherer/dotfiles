@@ -49,23 +49,29 @@ function Get-CurrentProgId {
 # An app's installer registers a Capabilities\FileAssociations (extensions) or \URLAssociations
 # (protocols) key under RegisteredApplications listing the ProgId it wants for each identifier it
 # can handle. Per-machine installs register under HKLM, per-user installs under HKCU; Scope says
-# which, since the Settings deep link below needs to know.
+# which, since the Settings deep link below needs to know. Packaged (MSIX) apps register under a
+# hashed entry name, so the match also tries each entry's capabilities path, which names the package.
 function Find-RegisteredApp {
   param([string] $AppNameMatch)
   foreach ($Scope in 'Machine', 'User') {
     $Hive = if ($Scope -eq 'Machine') { 'HKLM:' } else { 'HKCU:' }
     $RegisteredApps = Get-ItemProperty -Path "$Hive\SOFTWARE\RegisteredApplications" -ErrorAction SilentlyContinue
     if (-not $RegisteredApps) { continue }
-    $Entries = @($RegisteredApps.PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' -and $_.Name -match $AppNameMatch })
+    $Entries = @($RegisteredApps.PSObject.Properties | Where-Object {
+        $_.Name -notlike 'PS*' -and ($_.Name -match $AppNameMatch -or $_.Value -match $AppNameMatch)
+      })
     if ($Entries.Count -gt 1) {
       Write-Host "Warning: `"$AppNameMatch`" matches more than one registered app ($($Entries.Name -join ', ')) -- make it more specific." -ForegroundColor Yellow
       return $null
     }
     if ($Entries.Count -eq 1) {
+      $CapabilitiesPath = "$Hive\$($Entries[0].Value.TrimStart('\'))"
+      $DisplayName = (Get-ItemProperty -Path $CapabilitiesPath -Name ApplicationName -ErrorAction SilentlyContinue).ApplicationName
       return [pscustomobject]@{
         Name             = $Entries[0].Name
+        DisplayName      = if ($DisplayName -and -not $DisplayName.StartsWith('@')) { $DisplayName } else { $Entries[0].Name }
         Scope            = $Scope
-        CapabilitiesPath = "$Hive\$($Entries[0].Value.TrimStart('\'))"
+        CapabilitiesPath = $CapabilitiesPath
       }
     }
   }
@@ -85,7 +91,7 @@ foreach ($Association in $Associations) {
   $CapabilitiesKey = if ($Identifier.StartsWith('.')) { 'FileAssociations' } else { 'URLAssociations' }
   $DesiredProgId = (Get-ItemProperty -Path "$($App.CapabilitiesPath)\$CapabilitiesKey" -Name $Identifier -ErrorAction SilentlyContinue).$Identifier
   if (-not $DesiredProgId) {
-    Write-Host "Warning: $($App.Name) doesn't register itself as a handler for $Identifier -- skipping." -ForegroundColor Yellow
+    Write-Host "Warning: $($App.DisplayName) doesn't register itself as a handler for $Identifier -- skipping." -ForegroundColor Yellow
     continue
   }
 
@@ -102,7 +108,7 @@ if ($Mismatches.Count -eq 0) { exit 0 }
 Write-Host "`nSome Windows default apps don't match the configuration:" -ForegroundColor Yellow
 foreach ($Mismatch in $Mismatches.Values) {
   $App = $Mismatch.App
-  Write-Host "  $($App.Name): $($Mismatch.Identifiers -join ', ')" -ForegroundColor Yellow
+  Write-Host "  $($App.DisplayName): $($Mismatch.Identifiers -join ', ')" -ForegroundColor Yellow
   # Opens Settings > Apps > Default apps directly on this app's page (Windows 11 23H2 and later).
   $Parameter = if ($App.Scope -eq 'Machine') { 'registeredAppMachine' } else { 'registeredAppUser' }
   Start-Process "ms-settings:defaultapps?$Parameter=$([Uri]::EscapeDataString($App.Name))"

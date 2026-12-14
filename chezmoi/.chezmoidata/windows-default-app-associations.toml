@@ -12,11 +12,13 @@
 # actually resolves, and for any mismatch opens that app's page in Settings > Apps > Default apps
 # for a one-click fix.
 #
-# Each entry's app is matched (-match, so it's a regex) against RegisteredApplications entry names,
-# per-machine first and then per-user, and must match exactly one installed app. Its desired ProgId
-# comes from that app's Capabilities\FileAssociations or \URLAssociations registration rather than
-# being hardcoded here, since a ProgId can drift between app versions. An entry whose app isn't
-# installed or registered yet is skipped with a warning and picks itself up on a later apply.
+# Each entry's app is matched (-match, so it's a regex) against RegisteredApplications entry names
+# and their capabilities paths, per-machine first and then per-user, and must match exactly one
+# installed app. Packaged (MSIX) apps register under a hashed entry name, so match those by the
+# package name in their path. Its desired ProgId comes from that app's Capabilities\FileAssociations
+# or \URLAssociations registration rather than being hardcoded here, since a ProgId can drift
+# between app versions. An entry whose app isn't installed or registered yet is skipped with a
+# warning and picks itself up on a later apply.
 # personalOnly = true limits an entry to personal machines, for apps only those install.
 [[windows_default_app_associations]]
 identifier = ".pdf"
@@ -27,13 +29,14 @@ appNameMatch = "Acrobat"
 identifier = ".mp4"
 appNameMatch = "VLC"
 
+# Browsers comes from the Microsoft Store as an MSIX package.
 [[windows_default_app_associations]]
 identifier = "http"
-appNameMatch = "BrowserPicker"
+appNameMatch = '\\Browsers\.software\.Browsers\.software_'
 
 [[windows_default_app_associations]]
 identifier = "https"
-appNameMatch = "BrowserPicker"
+appNameMatch = '\\Browsers\.software\.Browsers\.software_'
 
 # Thunderbird registers separate mail, news, and calendar apps: "Thunderbird",
 # "Thunderbird (News)", and "Thunderbird (Calendar)". The anchors pick exactly one.
