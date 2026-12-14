@@ -35,6 +35,7 @@
     # extensions here instead.
     (pkgs.azure-cli.withExtensions [pkgs.azure-cli.extensions.azure-devops])
     pkgs.brave
+    pkgs.browsers
     pkgs.curl
     pkgs.delta
     pkgs.fzf
@@ -56,4 +57,10 @@
     pkgs.xdg-utils
     pkgs.yq-go
   ];
+
+  xdg.mime.defaultApplications = {
+    "text/html" = "software.Browsers.desktop";
+    "x-scheme-handler/http" = "software.Browsers.desktop";
+    "x-scheme-handler/https" = "software.Browsers.desktop";
+  };
 }

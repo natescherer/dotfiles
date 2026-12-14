@@ -23,3 +23,7 @@ apt_debs:
     # renovate: datasource=github-releases depName=git-ecosystem/git-credential-manager
     version: "3.0.1"
     url: https://github.com/git-ecosystem/git-credential-manager/releases/download/v{version}/gcm-linux-x64-{version}.deb
+  - package: browsers
+    # renovate: datasource=github-releases depName=Browsers-software/browsers
+    version: "1.0.7"
+    url: https://github.com/Browsers-software/browsers/releases/download/{version}/browsers_amd64.deb

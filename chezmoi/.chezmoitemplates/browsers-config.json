@@ -1,14 +1,22 @@
 {{- /* Browsers identifies a hidden profile as "<browser executable path>#<profile>". Firefox
-creates an unused "default" profile alongside the "default-release" one it actually uses. */ -}}
-{{- $firefox := "/Applications/Firefox.app/Contents/MacOS/firefox" -}}
+creates an unused "default" profile alongside the "default-release" one it actually uses.
+
+On Linux, the executable path is the last non-flag word of the Exec line in Firefox's .desktop
+file: "firefox" for NixOS and newer Firefox snaps, "/snap/bin/firefox" for snaps whose Exec line
+snapd rewrites. Both are listed, since an ID that matches no installed browser is ignored. */ -}}
+{{- $firefoxes := list "/Applications/Firefox.app/Contents/MacOS/firefox" -}}
 {{- if eq .chezmoi.os "windows" -}}
-{{-   $firefox = "C:\\Program Files\\Mozilla Firefox\\firefox.exe" -}}
+{{-   $firefoxes = list "C:\\Program Files\\Mozilla Firefox\\firefox.exe" -}}
+{{- else if eq .chezmoi.os "linux" -}}
+{{-   $firefoxes = list "firefox" "/snap/bin/firefox" -}}
 {{- end -}}
 {
   "config_version": 1,
   "hidden_apps": [],
   "hidden_profiles": [
+{{- range $i, $firefox := $firefoxes }}{{ if $i }},{{ end }}
     {{ printf "%s#default" $firefox | toJson }}
+{{- end }}
   ],
   "profile_order": [],
   "default_profile": null,

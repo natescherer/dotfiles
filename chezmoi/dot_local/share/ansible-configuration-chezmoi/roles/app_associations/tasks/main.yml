@@ -1,5 +1,22 @@
 ---
-# Personal machines only. The default browser stays as shipped.
+- name: Check whether Browsers is installed
+  ansible.builtin.stat:
+    path: /usr/share/applications/software.Browsers.desktop
+  register: browsers_app
+
+- name: Check current default browser
+  ansible.builtin.command: xdg-settings get default-web-browser
+  register: current_default_browser
+  when: browsers_app.stat.exists
+  changed_when: false
+  failed_when: false
+
+- name: Set Browsers as the default browser
+  ansible.builtin.command: xdg-settings set default-web-browser software.Browsers.desktop
+  when: browsers_app.stat.exists and current_default_browser.stdout | trim != 'software.Browsers.desktop'
+  changed_when: true
+
+# Personal machines only.
 - name: Check whether Thunderbird is installed
   ansible.builtin.stat:
     path: /var/lib/snapd/desktop/applications/thunderbird_thunderbird.desktop
