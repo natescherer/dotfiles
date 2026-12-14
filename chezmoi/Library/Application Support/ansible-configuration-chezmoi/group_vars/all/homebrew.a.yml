@@ -32,7 +32,7 @@ homebrew_casks:
   - alt-tab
   - azure-cli
   - brave-browser
-#  - browsers # disabled until https://github.com/Browsers-software/homebrew-tap/pull/3 is merged
+  - browsers
   - firefox
   - font-caskaydia-mono-nerd-font
   - font-overpass
