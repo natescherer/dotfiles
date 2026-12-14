@@ -1,0 +1,27 @@
+{{- /* Browsers identifies a hidden profile as "<browser executable path>#<profile>". Firefox
+creates an unused "default" profile alongside the "default-release" one it actually uses. */ -}}
+{{- $firefox := "/Applications/Firefox.app/Contents/MacOS/firefox" -}}
+{{- if eq .chezmoi.os "windows" -}}
+{{-   $firefox = "C:\\Program Files\\Mozilla Firefox\\firefox.exe" -}}
+{{- end -}}
+{
+  "config_version": 1,
+  "hidden_apps": [],
+  "hidden_profiles": [
+    {{ printf "%s#default" $firefox | toJson }}
+  ],
+  "profile_order": [],
+  "default_profile": null,
+  "rules": [],
+  "ui": {
+    "show_hotkeys": true,
+    "quit_on_lost_focus": false,
+    "theme": "Auto",
+    "text_size": "Normal",
+    "max_visible_browsers": 6
+  },
+  "behavior": {
+    "unwrap_urls": false,
+    "wayland_activation": false
+  }
+}
