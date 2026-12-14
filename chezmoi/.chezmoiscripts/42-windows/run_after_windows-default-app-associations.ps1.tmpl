@@ -67,11 +67,20 @@ function Find-RegisteredApp {
     if ($Entries.Count -eq 1) {
       $CapabilitiesPath = "$Hive\$($Entries[0].Value.TrimStart('\'))"
       $DisplayName = (Get-ItemProperty -Path $CapabilitiesPath -Name ApplicationName -ErrorAction SilentlyContinue).ApplicationName
+      # A packaged app's capabilities path is ...\Packages\<package full name>\<app ID>\Capabilities.
+      # Its AUMID is <package family name>!<app ID>, and the family name is the full name's first
+      # (name) and last (publisher ID) underscore-separated fields.
+      $Aumid = $null
+      if ($CapabilitiesPath -match '\\Packages\\([^\\]+)\\([^\\]+)\\Capabilities$') {
+        $FullNameParts = $Matches[1] -split '_'
+        $Aumid = "$($FullNameParts[0])_$($FullNameParts[-1])!$($Matches[2])"
+      }
       return [pscustomobject]@{
         Name             = $Entries[0].Name
         DisplayName      = if ($DisplayName -and -not $DisplayName.StartsWith('@')) { $DisplayName } else { $Entries[0].Name }
         Scope            = $Scope
         CapabilitiesPath = $CapabilitiesPath
+        Aumid            = $Aumid
       }
     }
   }
@@ -110,7 +119,14 @@ foreach ($Mismatch in $Mismatches.Values) {
   $App = $Mismatch.App
   Write-Host "  $($App.DisplayName): $($Mismatch.Identifiers -join ', ')" -ForegroundColor Yellow
   # Opens Settings > Apps > Default apps directly on this app's page (Windows 11 23H2 and later).
-  $Parameter = if ($App.Scope -eq 'Machine') { 'registeredAppMachine' } else { 'registeredAppUser' }
-  Start-Process "ms-settings:defaultapps?$Parameter=$([Uri]::EscapeDataString($App.Name))"
+  # Settings identifies a packaged app by its AUMID and ignores its hashed registered name, falling
+  # back to the top-level page.
+  $Query = if ($App.Aumid) {
+    "registeredAUMID=$([Uri]::EscapeDataString($App.Aumid))"
+  } else {
+    $Parameter = if ($App.Scope -eq 'Machine') { 'registeredAppMachine' } else { 'registeredAppUser' }
+    "$Parameter=$([Uri]::EscapeDataString($App.Name))"
+  }
+  Start-Process "ms-settings:defaultapps?$Query"
 }
 Write-Host "Opened Default apps in Settings for each one -- set the types listed above there." -ForegroundColor Yellow
