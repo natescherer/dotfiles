@@ -27,10 +27,9 @@ in {
       openFirewall = true;
     };
 
-    # The default package is the CLI only; this one adds the GUI.
     services.mullvad-vpn = {
       enable = true;
-      package = pkgs.mullvad-vpn;
+      gui.enable = true;
     };
 
     # Yubico Authenticator reaches the key through this.
