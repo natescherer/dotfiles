@@ -12,5 +12,6 @@
                 ]
             }
         }
-    }
+    },
+    "remote.autoForwardPortsSource": "hybrid"
 }
