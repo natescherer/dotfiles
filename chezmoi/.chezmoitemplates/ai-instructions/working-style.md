@@ -10,3 +10,8 @@
 - Confirm the platform and shell before writing a path. Outside Git Bash and
   MSYS, Windows resolves POSIX paths against the current drive: `/tmp` becomes
   `C:\tmp`, and `/c/foo` becomes `C:\c\foo`.
+- When a session's work is finished (nothing queued, nothing waiting on
+  you), say so explicitly in your final message, without waiting for me to
+  ask: state that the work is done and that the session can be closed. If
+  anything remains (an unmerged PR, a step I must run, a deferred fix),
+  list it instead.
