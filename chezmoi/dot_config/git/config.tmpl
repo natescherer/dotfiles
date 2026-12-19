@@ -6,6 +6,9 @@
     editor = {{ .editor }}
     excludesFile = {{ joinPath .chezmoi.homeDir ".config" "git" "ignore" | replace "\\" "\\\\" }}
     pager = delta
+{{- if eq .chezmoi.os "windows" }}
+    longpaths = true
+{{- end }}
 [interactive]
     diffFilter = delta --color-only
 [delta]
