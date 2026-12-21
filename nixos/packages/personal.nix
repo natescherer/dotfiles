@@ -14,6 +14,7 @@ in {
     environment.systemPackages = lib.filter available [
       pkgs.bitwarden-cli
       pkgs.bitwarden-desktop
+      (pkgs.callPackage ./bwbio.nix {})
       pkgs.discord
       pkgs.obsidian
       pkgs.slack

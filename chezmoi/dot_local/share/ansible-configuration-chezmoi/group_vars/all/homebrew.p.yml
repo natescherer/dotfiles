@@ -2,4 +2,6 @@
 # Personal-only Homebrew formulas. Excluded on non-personal machines via .chezmoiignore.tmpl.
 homebrew_formulas_personal:
   - bitwarden-cli
+  # bwbio: unlocks the Bitwarden CLI with biometrics, for chezmoi templates
+  - jeanregisser/tap/bitwarden-cli-bio
   - firefoxpwa

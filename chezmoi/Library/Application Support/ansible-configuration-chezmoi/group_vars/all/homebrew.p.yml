@@ -4,6 +4,8 @@
 # for the "p" tag convention this mirrors).
 homebrew_formulas_personal:
   - bitwarden-cli
+  # bwbio: unlocks the Bitwarden CLI with biometrics, for chezmoi templates
+  - jeanregisser/tap/bitwarden-cli-bio
   - firefoxpwa
 
 homebrew_casks_personal:

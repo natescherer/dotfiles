@@ -117,6 +117,13 @@ Library/Application Support/ansible-configuration-chezmoi/group_vars/all/*.p.yml
 .local/share/ansible-configuration-chezmoi/group_vars/all/*.p.yml*
 {{- end }}
 
+{{- if not (and (eq .chezmoi.os "windows") .isPersonal .isWorkstation) }}
+# bwbio through mise, which only personal Windows workstations need: Homebrew
+# installs it on macOS and Ubuntu, the flake on NixOS, and other machines
+# don't read the vault
+.config/mise/conf.d/bwbio.toml
+{{- end }}
+
 {{- if eq .adminRights false }}
 # Skip winget configuration tagged as needed elevation
 AppData/Local/winget-configuration-chezmoi/*.{e,ep}.winget*

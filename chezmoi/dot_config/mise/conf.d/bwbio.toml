@@ -1,0 +1,11 @@
+## WARNING: This file is chezmoi-managed and should not be manually edited!
+
+# bwbio unlocks the Bitwarden CLI with Windows Hello, so chezmoi templates can
+# read secrets from the vault. It has no winget package, so personal Windows
+# workstations get it here. macOS and Ubuntu install it with Homebrew, and
+# NixOS builds it in its flake.
+[tools]
+node = "24.22.2"
+# bwbio has too few weekly downloads for mise's default npm install policy. It
+# has no dependencies; review its source before raising this pin.
+"npm:bitwarden-cli-bio" = { version = "1.4.4", allow_low_downloads = true }
