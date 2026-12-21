@@ -115,6 +115,7 @@
     "workbench.editor.tabSizing": "shrink",
     "workbench.experimental.modernUI": true,
     "workbench.list.smoothScrolling": true,
+    "workbench.panel.alignment": "justify",
     "workbench.secondarySideBar.defaultVisibility": "hidden",
     "workbench.settings.alwaysShowAdvancedSettings": true,
     "workbench.startupEditor": "none",
