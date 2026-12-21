@@ -9,3 +9,10 @@
   loop_control:
     label: "{{ item.name }}"
   become: true
+
+- name: Remove snaps replaced by another install method
+  when: snaps_removed | default([]) | length > 0
+  community.general.snap:
+    name: "{{ snaps_removed | default([]) }}"
+    state: absent
+  become: true

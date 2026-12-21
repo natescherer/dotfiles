@@ -89,6 +89,7 @@ file is only written once.
   - [ ] Start automatically on login
   - [ ] Set unlock mode
   - [ ] Enable SSH Agent
+  - [ ] Turn on "Unlock with system authentication" and "Allow browser integration", which bwbio needs
 - [ ] Bitwarden CLI
   - [ ] Log in with `bw login`
 - [ ] Firefox

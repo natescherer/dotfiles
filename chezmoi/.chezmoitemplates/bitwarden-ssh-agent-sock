@@ -4,5 +4,5 @@
 {{- else if .isNixos -}}
 {{ .chezmoi.homeDir }}/.bitwarden-ssh-agent.sock
 {{- else -}}
-{{ .chezmoi.homeDir }}/snap/bitwarden/current/.bitwarden-ssh-agent.sock
+{{ .chezmoi.homeDir }}/.var/app/com.bitwarden.desktop/data/.bitwarden-ssh-agent.sock
 {{- end -}}

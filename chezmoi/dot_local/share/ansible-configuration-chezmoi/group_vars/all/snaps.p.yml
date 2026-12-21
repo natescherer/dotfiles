@@ -1,7 +1,6 @@
 ---
 # Personal-only snaps. Excluded on non-personal machines via .chezmoiignore.tmpl.
 snaps_personal:
-  - name: bitwarden
   - name: discord
   - name: localsend
   - name: obsidian
@@ -9,3 +8,8 @@ snaps_personal:
   - name: slack
   - name: thunderbird
   - name: ticktick
+
+# Snaps replaced by another install method, removed from machines that still have them.
+snaps_removed:
+  # The Flatpak, so bwbio can reach the desktop app's biometric unlock socket
+  - bitwarden

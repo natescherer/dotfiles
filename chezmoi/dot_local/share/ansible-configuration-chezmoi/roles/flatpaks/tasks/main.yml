@@ -1,5 +1,6 @@
 ---
-# Only for apps with no snap or vendor apt repo, so Flatpak is only set up when one is listed.
+# For apps with no snap or vendor apt repo, or whose snap doesn't work for us, so Flatpak is only
+# set up when one is listed.
 - name: Install Flatpak apps
   when: flatpaks_personal | length > 0
   become: true
@@ -20,3 +21,30 @@
         name: "{{ flatpaks_personal }}"
         remote: flathub
         state: present
+
+    # The Flatpak can't install its own polkit action, which biometric unlock needs. This is
+    # Bitwarden's com.bitwarden.desktop.policy from bitwarden/clients.
+    - name: Install Bitwarden's polkit action for biometric unlock
+      when: "'com.bitwarden.desktop' in flatpaks_personal"
+      ansible.builtin.copy:
+        dest: /usr/share/polkit-1/actions/com.bitwarden.Bitwarden.policy
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE policyconfig PUBLIC
+           "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+           "http://www.freedesktop.org/standards/PolicyKit/1.0/policyconfig.dtd">
+
+          <policyconfig>
+              <action id="com.bitwarden.Bitwarden.unlock">
+                <description>Unlock Bitwarden</description>
+                <message>Authenticate to unlock Bitwarden</message>
+                <defaults>
+                  <allow_any>no</allow_any>
+                  <allow_inactive>no</allow_inactive>
+                  <allow_active>auth_self</allow_active>
+                </defaults>
+              </action>
+          </policyconfig>

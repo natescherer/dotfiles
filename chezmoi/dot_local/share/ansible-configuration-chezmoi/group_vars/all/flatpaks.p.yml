@@ -2,4 +2,7 @@
 # Personal-only Flatpaks, by Flathub app ID. Excluded on non-personal machines via
 # .chezmoiignore.tmpl.
 flatpaks_personal:
+  # Bitwarden's snap hides its biometric unlock socket from bwbio, which finds the
+  # Flatpak's
+  - com.bitwarden.desktop
   - com.yubico.yubioath
