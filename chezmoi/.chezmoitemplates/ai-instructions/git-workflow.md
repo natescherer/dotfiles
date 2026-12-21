@@ -25,6 +25,12 @@
 - Push the branch immediately after every `git commit`. No separate
   confirmation needed for the push itself. Opening the PR is still a separate
   step, done only when asked (usually I open and merge the PR myself).
+- As the final step before opening a PR, or before telling me a branch is
+  ready for one, bring the branch up to date with the default branch (`main`
+  or `master`): run `git fetch origin`, rebase onto `origin/<default>`,
+  re-verify if the rebase pulled in new commits, and push with
+  `git push --force-with-lease`. If the rebase hits conflicts, stop and show
+  them to me instead of resolving them on your own.
 - After a commit+push, if there's no more queued work on that branch, switch
   back to `main` (and `git pull`) rather than leaving the session sitting on a
   finished feature branch.
