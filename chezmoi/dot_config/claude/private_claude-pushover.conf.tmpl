@@ -1,0 +1,5 @@
+{{- /* The "Pushover for Claude" item, by ID: bwbio on Windows splits arguments that contain spaces */ -}}
+{{- $pushover := bitwardenFields "item" "3b64b960-2545-42c3-b098-b527015cf66b" -}}
+# Credentials for the Pushover Claude Code hook, from the Bitwarden vault
+PUSHOVER_TOKEN={{ $pushover.token.value }}
+PUSHOVER_USER={{ $pushover.user.value }}

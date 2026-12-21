@@ -113,6 +113,11 @@ sourceDir: {{ .chezmoi.workingTree | quote }}
 cd:
     command: pwsh
 {{- end }}
+{{- if and $isPersonal $isWorkstation }}
+# bwbio unlocks the vault with biometrics before handing off to bw
+bitwarden:
+    command: bwbio
+{{- end }}
 data:
     editor: {{ $editor }}
     gitName: {{ $gitName }}

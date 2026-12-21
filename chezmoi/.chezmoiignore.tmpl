@@ -124,6 +124,12 @@ Library/Application Support/ansible-configuration-chezmoi/group_vars/all/*.p.yml
 .config/mise/conf.d/bwbio.toml
 {{- end }}
 
+{{- if not (and .isPersonal .isWorkstation (lookPath "bwbio")) }}
+# Files templated from the Bitwarden vault, which need bwbio. A first apply runs
+# before the package lists install it, so the next apply writes these.
+.config/claude/claude-pushover.conf
+{{- end }}
+
 {{- if eq .adminRights false }}
 # Skip winget configuration tagged as needed elevation
 AppData/Local/winget-configuration-chezmoi/*.{e,ep}.winget*
