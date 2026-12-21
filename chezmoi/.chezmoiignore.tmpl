@@ -125,9 +125,12 @@ Library/Application Support/ansible-configuration-chezmoi/group_vars/all/*.p.yml
 {{- end }}
 
 {{- if not (and .isPersonal .isWorkstation (lookPath "bwbio")) }}
-# Files templated from the Bitwarden vault, which need bwbio. A first apply runs
-# before the package lists install it, so the next apply writes these.
+# Pushover alerts for Claude Code, on personal workstations only. Their credentials
+# come from the Bitwarden vault through bwbio; a first apply runs before the package
+# lists install it, so the next apply adds them. The Claude settings template gates
+# its hooks the same way.
 .config/claude/claude-pushover.conf
+.config/claude/hooks/claude-pushover.sh
 {{- end }}
 
 {{- if eq .adminRights false }}
