@@ -34,3 +34,7 @@
 - Commit messages should follow Conventional Commits
   (commitlint/config-conventional) by default. A project's own AGENTS.md/CLAUDE.md
   convention takes precedence when it specifies one.
+- Never state a PR's or branch's status (open, merged, closed, pending) from memory or from
+  earlier in the session. Check it with `gh pr view <number> --json state,mergedAt` in the same
+  turn, right before you report it, and report what that returns. This includes any summary
+  of what's still open at the end of a task.
