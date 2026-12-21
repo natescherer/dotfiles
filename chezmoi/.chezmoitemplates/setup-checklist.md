@@ -1,6 +1,7 @@
 {{- $os := .chezmoi.os -}}
 {{- $sep := "/" }}{{ if eq $os "windows" }}{{ $sep = "\\" }}{{ end -}}
 {{- $isNixos := .isNixos -}}
+{{- $isPersonal := .isPersonal -}}
 # {{ if $isNixos }}NixOS{{ else }}{{ get (dict "darwin" "macOS" "linux" "Ubuntu" "windows" "Windows") $os }}{{ end }} Setup Checklist
 
 Manual steps that {{ if eq $os "windows" }}WinGet Configuration{{ else if $isNixos }}the Nix flake{{ else }}the Ansible playbook{{ end }} can't handle by itself. Check items off as you go; this
@@ -85,6 +86,7 @@ file is only written once.
 - [ ] Docker Desktop
   - [ ] Ensure socket is enabled
 {{ end -}}
+{{ if $isPersonal -}}
 - [ ] Bitwarden Desktop
   - [ ] Start automatically on login
   - [ ] Set unlock mode
@@ -92,12 +94,15 @@ file is only written once.
   - [ ] Turn on "Unlock with system authentication" and "Allow browser integration", which bwbio needs
 - [ ] Bitwarden CLI
   - [ ] Log in with `bw login`
+{{ end -}}
 - [ ] Firefox
+{{- if $isPersonal }}
   - [ ] Install Bitwarden & Login
   - Bitwarden Extension Settings
     - [ ] Copy TOTP automatically
     - [ ] Make Bitwarden your default password manager
     - [ ] Unlock with PIN
+{{- end }}
   - [ ] Set up Sync
   - [ ] Set search engine
   - [ ] Remove VPN from toolbar and pin extensions
