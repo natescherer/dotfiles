@@ -23,9 +23,33 @@
   register: homebrew_install
   changed_when: homebrew_install.rc == 0
 
-- name: Install Homebrew formulas
-  community.general.homebrew:
-    name: "{{ homebrew_formulas + (homebrew_formulas_personal | default([])) }}"
-    state: present
+- name: Run remaining Homebrew tasks with brew on PATH
   environment:
     PATH: "/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:{{ ansible_facts.env.PATH }}"
+  block:
+    - name: Tap additional Homebrew repositories
+      community.general.homebrew_tap:
+        name: "{{ homebrew_taps_personal | default([]) }}"
+        state: present
+
+    # Homebrew 6.0+ requires third-party formulas to be explicitly trusted
+    # before it'll load them. See
+    # https://github.com/Homebrew/brew/blob/main/docs/Tap-Trust.md
+    - name: List currently trusted Homebrew taps/items
+      ansible.builtin.command: brew trust
+      register: homebrew_trusted
+      changed_when: false
+      failed_when: false
+
+    # Fully qualified names (user/tap/formula) come from third-party taps. Trust
+    # only those formulas, not everything in their taps.
+    - name: Trust formulas from third-party taps
+      ansible.builtin.command: "brew trust --formula {{ item }}"
+      loop: "{{ (homebrew_formulas + (homebrew_formulas_personal | default([]))) | select('search', '/') | list }}"
+      when: item not in (homebrew_trusted.stdout | default(''))
+      changed_when: true
+
+    - name: Install Homebrew formulas
+      community.general.homebrew:
+        name: "{{ homebrew_formulas + (homebrew_formulas_personal | default([])) }}"
+        state: present

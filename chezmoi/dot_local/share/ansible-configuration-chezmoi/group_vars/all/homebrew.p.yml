@@ -1,5 +1,8 @@
 ---
-# Personal-only Homebrew formulas. Excluded on non-personal machines via .chezmoiignore.tmpl.
+# Personal-only Homebrew taps and formulas. Excluded on non-personal machines via .chezmoiignore.tmpl.
+homebrew_taps_personal:
+  - jeanregisser/tap
+
 homebrew_formulas_personal:
   - bitwarden-cli
   # bwbio: unlocks the Bitwarden CLI with biometrics, for chezmoi templates

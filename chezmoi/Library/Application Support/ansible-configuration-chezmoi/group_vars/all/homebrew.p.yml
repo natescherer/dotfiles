@@ -1,7 +1,10 @@
 ---
-# Personal-only Homebrew formulas/casks. Excluded on non-personal machines via
+# Personal-only Homebrew taps/formulas/casks. Excluded on non-personal machines via
 # .chezmoiignore.tmpl (see AppData/Local/winget-configuration-chezmoi/README.md
 # for the "p" tag convention this mirrors).
+homebrew_taps_personal:
+  - jeanregisser/tap
+
 homebrew_formulas_personal:
   - bitwarden-cli
   # bwbio: unlocks the Bitwarden CLI with biometrics, for chezmoi templates

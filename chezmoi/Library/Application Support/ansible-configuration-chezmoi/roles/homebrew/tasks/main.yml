@@ -19,7 +19,7 @@
   block:
     - name: Tap additional Homebrew repositories
       community.general.homebrew_tap:
-        name: "{{ homebrew_taps }}"
+        name: "{{ homebrew_taps + (homebrew_taps_personal | default([])) }}"
         state: present
 
     # Homebrew 6.0+ requires taps to be explicitly trusted before it'll load
@@ -34,6 +34,14 @@
     - name: Trust additional Homebrew taps
       ansible.builtin.command: "brew trust {{ item }}"
       loop: "{{ homebrew_taps }}"
+      when: item not in (homebrew_trusted.stdout | default(''))
+      changed_when: true
+
+    # Fully qualified names (user/tap/formula) come from third-party taps. Trust
+    # only those formulas, not everything in their taps.
+    - name: Trust formulas from third-party taps
+      ansible.builtin.command: "brew trust --formula {{ item }}"
+      loop: "{{ (homebrew_formulas + (homebrew_formulas_personal | default([]))) | select('search', '/') | list }}"
       when: item not in (homebrew_trusted.stdout | default(''))
       changed_when: true
 
