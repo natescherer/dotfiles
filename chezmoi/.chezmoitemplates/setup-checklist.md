@@ -93,7 +93,7 @@ file is only written once.
   - [ ] Enable SSH Agent
   - [ ] Turn on "Unlock with system authentication" and "Allow browser integration", which bwbio needs
 - [ ] Bitwarden CLI
-  - [ ] Log in with `bw login`
+  - [ ] Log in with `bw login --apikey`, using the API key from the web vault (Settings > Security > Keys)
 {{ end -}}
 - [ ] Firefox
 {{- if $isPersonal }}
