@@ -172,3 +172,13 @@ name = "RUSTUP_HOME"
 path_part1 = "$XDG_DATA_HOME"
 path_part2 = "rustup"
 comment = "rustup: Repoint data from home"
+
+[[env_vars_apps]]
+name = "UV_PYTHON_INSTALL_BIN"
+value = "0"
+comment = "uv: Don't link installed Pythons into ~/.local/bin"
+
+[[env_vars_apps]]
+name = "UV_PYTHON_INSTALL_REGISTRY"
+value = "0"
+comment = "uv: Don't register installed Pythons in the Windows registry (no effect elsewhere)"
