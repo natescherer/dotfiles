@@ -8,6 +8,9 @@
 # A profile's settings.json or keybindings.json is only overwritten if it's untouched since the last
 # time this script wrote it (tracked via a <file>.chezmoi-hash sidecar file), so local customizations
 # never get clobbered; if drift is detected, it warns instead of overwriting.
+#
+# Settings and extensions for a team or a single machine come from the optional files
+# ~/.config/chezmoi-overlays/editors.{internal,local}.jsonc; see Overrides in the README.
 
 # Why is this in a 90 folder instead of one of the OS-specific script folders? Directory order is
 # what determines script execution order, and 90 is higher than every OS-specific folder, so this
@@ -68,10 +71,21 @@ change, triggering the run_onchange_. */}}
     "default_profile_is_placeholder" ($editorData.default_profile_is_placeholder | default false)
 ) }}
 {{- end }}
+{{- /* Embedding the overlay files, too, reruns this script when one changes */}}
+{{- $overlays := list }}
+{{- range $layer := list "internal" "local" }}
+{{- $overlayPath := joinPath $.chezmoi.homeDir ".config" "chezmoi-overlays" (printf "editors.%s.jsonc" $layer) }}
+{{- if stat $overlayPath }}
+{{- $overlays = append $overlays (dict "file" $overlayPath "content" (include $overlayPath | fromJsonc)) }}
+{{- end }}
+{{- end }}
 # toJson renders true/false/null, which aren't valid Python literals (unlike True/False/None) --
 # each embed below is wrapped as a raw string and parsed with json.loads instead of splicing it in
 # as Python source directly, so booleans and backslashes in the data can't break the syntax.
 EDITORS = json.loads(r'''{{ $editors | toJson }}''')
+
+# The overlay files that exist, in the order they apply: internal, then local.
+OVERLAYS = json.loads(r'''{{ $overlays | toJson }}''')
 
 # .chezmoidata files can't be templated (data has to be loaded before the template engine has
 # anything to execute templates with), so editors.toml's all_profile_extensions entries express
@@ -207,7 +221,7 @@ def sync_extensions(editor_key, profile_name, desired_extensions):
         print(
             f"{YELLOW_TERM_COLOR}Warning: {display_name} profile '{profile_name}' has the following extensions "
             f"installed that aren't tracked by chezmoi. They have not been uninstalled, but you "
-            f"should consider adding them to '.chezmoidata/editors.toml': "
+            f"should consider adding them to '.chezmoidata/editors.toml' or an overlay file: "
             f"{', '.join(extra)}{RESET_TERM_STYLE}\n",
             file=sys.stderr,
         )
@@ -284,6 +298,54 @@ def merge_settings(settings_files):
     origins = {}
     for entry in settings_files:
         merged = _merge_settings_values(merged, entry["content"], (), origins, entry["file"])
+    return merged
+
+
+def check_overlays():
+    # Returns a message for each unknown name in the overlay files, so a typo doesn't silently
+    # drop a setting.
+    errors = []
+
+    def check_names(file, where, names, allowed):
+        for name in sorted(set(names) - set(allowed)):
+            errors.append(f"unknown name '{name}' in {where} of '{file}'; expected one of: {', '.join(sorted(allowed))}")
+
+    profile_names = {editor["key"]: [p["name"] for p in editor["profiles"]] for editor in EDITORS}
+    for overlay in OVERLAYS:
+        file, content = overlay["file"], overlay["content"]
+        check_names(file, "the top level", content, profile_names)
+        for key in content.keys() & profile_names.keys():
+            check_names(file, f"'{key}'", content[key], ["settings", "extensions", "profiles"])
+            profiles = content[key].get("profiles", {})
+            check_names(file, f"'{key}.profiles'", profiles, profile_names[key])
+            for name, profile in profiles.items():
+                check_names(file, f"'{key}.profiles.{name}'", profile, ["settings", "extensions"])
+    return errors
+
+
+def overlay_values(editor_key, profile_name, field, include_shared=True):
+    # Every value the overlays give for "settings" or "extensions", lowest precedence first. Within
+    # a layer, a profile's own value comes after the one shared by all profiles.
+    values = []
+    for overlay in OVERLAYS:
+        editor = overlay["content"].get(editor_key, {})
+        if include_shared and field in editor:
+            values.append(editor[field])
+        profile = editor.get("profiles", {}).get(profile_name, {})
+        if field in profile:
+            values.append(profile[field])
+    return values
+
+
+def override_settings(base, overrides):
+    # Unlike merge_settings, the later value wins. Objects merge key by key; anything else,
+    # arrays included, is replaced.
+    merged = dict(base)
+    for key, value in overrides.items():
+        if isinstance(merged.get(key), dict) and isinstance(value, dict):
+            merged[key] = override_settings(merged[key], value)
+        else:
+            merged[key] = value
     return merged
 
 
@@ -459,8 +521,9 @@ def write_profile_file(editor_key, profile_name, profile_dir, filename, content)
             f"Compare it against what chezmoi would write with:\n"
             f"{meta['binary']} --diff \"{file_path}\" \"{desired_path}\"\n"
             f"\n"
-            f"Then either reconcile the differences manually, or run the following to have chezmoi\n"
-            f"overwrite it automatically:\n"
+            f"Move any settings to keep into ~/.config/chezmoi-overlays/editors.local.jsonc. Then either\n"
+            f"reconcile the differences manually, or run the following to have chezmoi overwrite it\n"
+            f"automatically:\n"
             f"    {CLOBBER_COMMAND}{RESET_TERM_STYLE}\n",
             file=sys.stderr,
         )
@@ -534,6 +597,8 @@ def sync_editor(editor):
         name = profile["name"]
         skip_gated_extensions = name == "Default" and editor["default_profile_is_placeholder"]
         extensions = profile["extensions"] if skip_gated_extensions else profile["extensions"] + gated_extensions
+        for overlay_extensions in overlay_values(key, name, "extensions", include_shared=not skip_gated_extensions):
+            extensions = extensions + overlay_extensions
 
         if name == "Default":
             # Default always exists at a fixed path - no storage.json lookup, provisioning, or
@@ -582,6 +647,9 @@ def sync_editor(editor):
             all_succeeded = False
             continue
 
+        for overlay_settings in overlay_values(key, name, "settings"):
+            settings = override_settings(settings, overlay_settings)
+
         settings_content = json.dumps(settings, indent=2, sort_keys=True) + "\n"
         if not write_profile_file(key, name, profile_dir, "settings.json", settings_content):
             all_succeeded = False
@@ -596,6 +664,12 @@ def sync_editor(editor):
 
 def main():
     print(f"{BRIGHT_GREEN_TERM_COLOR}Starting editor profile sync...{RESET_TERM_STYLE}\n")
+
+    overlay_errors = check_overlays()
+    if overlay_errors:
+        for error in overlay_errors:
+            print(f"{RED_TERM_COLOR}Error: {error}{RESET_TERM_STYLE}", file=sys.stderr)
+        sys.exit(1)
 
     all_succeeded = True
     for editor in EDITORS:

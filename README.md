@@ -229,6 +229,29 @@ creates, changes, or deletes the files below.
 | `Documents\PowerShell\profile.{internal,local}.ps1` | PowerShell config, loaded after the same layer's aliases |
 | `~/.config/git/config.{internal,local}` | Git config |
 | `~/.ssh/config.{internal,local}` | SSH config, on Linux and macOS |
+| `~/.config/chezmoi-overlays/editors.{internal,local}.jsonc` | Visual Studio Code and VSCodium settings and extensions, applied by `chezmoi apply` |
+
+The editor files use this format, where every key is optional:
+
+```jsonc
+{
+  "vscode": { // Or "vscodium"
+    // For every profile, except that VS Code's Default profile skips the extensions
+    "settings": { "http.proxy": "http://proxy.example.com:8080" },
+    "extensions": ["example.extension"],
+    // For one profile
+    "profiles": {
+      "Python": {
+        "settings": { "editor.rulers": [100] },
+        "extensions": []
+      }
+    }
+  }
+}
+```
+
+Objects merge key by key; any other value, arrays included, replaces the one it
+overrides.
 
 ## Loading this Config
 
