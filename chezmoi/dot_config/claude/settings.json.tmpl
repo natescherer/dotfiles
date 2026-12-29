@@ -1,90 +1,22 @@
-{
-  "attribution": {
-    "commit": "",
-    "pr": ""
-  },
-  "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true,
-{{- /* Pushover alerts: the same gate as the hook script and its credentials in the ignore template */}}
-{{- if and .isPersonal .isWorkstation (lookPath "bwbio") }}
-  "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "shell": "bash",
-            "timeout": 10,
-            "command": "sh \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/claude-pushover.sh\" start"
-          }
-        ]
-      }
-    ],
-    "Notification": [
-      {
-        "matcher": "permission_prompt",
-        "hooks": [
-          {
-            "type": "command",
-            "shell": "bash",
-            "async": true,
-            "command": "sh \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/claude-pushover.sh\" approval"
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "AskUserQuestion",
-        "hooks": [
-          {
-            "type": "command",
-            "shell": "bash",
-            "async": true,
-            "command": "sh \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/claude-pushover.sh\" question"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "shell": "bash",
-            "async": true,
-            "command": "sh \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/claude-pushover.sh\" done"
-          }
-        ]
-      }
-    ],
-    "StopFailure": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "shell": "bash",
-            "async": true,
-            "command": "sh \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/claude-pushover.sh\" failed"
-          }
-        ]
-      }
-    ]
-  },
-{{- end }}
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "autoCompactWindow": 1000000
-    },
-    "claude-fable-5-2": {
-      "autoCompactWindow": 1000000
-    },
-    "claude-sonnet-5-5": {
-      "autoCompactWindow": 1000000
-    },
-    "claude-haiku-5-5": {
-      "autoCompactWindow": 1000000
-    }
-  },
-  "remoteControlAtStartup": true
-}
+{{- /* Claude Code has no local file for user settings, so this merges the optional
+settings.internal.json, then settings.local.json, from the target folder into the settings in
+.chezmoitemplates/claude/settings.json. Objects merge key by key, and lists combine, as Claude Code
+does across its own settings files, so a local file can't drop an internal permission rule. For
+anything else, the later file wins. */ -}}
+{{- $merge := `
+def merge($b):
+  if type == "object" and ($b | type) == "object" then
+    reduce ($b | keys[]) as $k (.; .[$k] = if has($k) then .[$k] | merge($b[$k]) else $b[$k] end)
+  elif type == "array" and ($b | type) == "array" then . + ($b - .)
+  else $b
+  end;
+.[0] as $base | .[1] as $overlay | $base | merge($overlay)
+` -}}
+{{- $settings := includeTemplate "claude/settings.json" . | fromJson -}}
+{{- range $layer := list "internal" "local" -}}
+{{- $overlayPath := joinPath $.chezmoi.homeDir ".config" "claude" (printf "settings.%s.json" $layer) -}}
+{{- if stat $overlayPath -}}
+{{- $settings = list $settings (include $overlayPath | fromJson) | jq $merge | first -}}
+{{- end -}}
+{{- end -}}
+{{ $settings | toPrettyJson -}}

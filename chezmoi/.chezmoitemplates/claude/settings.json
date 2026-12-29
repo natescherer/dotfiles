@@ -1,0 +1,90 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
+{{- /* Pushover alerts: the same gate as the hook script and its credentials in the ignore template */}}
+{{- if and .isPersonal .isWorkstation (lookPath "bwbio") }}
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "timeout": 10,
+            "command": "sh \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/claude-pushover.sh\" start"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "async": true,
+            "command": "sh \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/claude-pushover.sh\" approval"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "async": true,
+            "command": "sh \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/claude-pushover.sh\" question"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "async": true,
+            "command": "sh \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/claude-pushover.sh\" done"
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "async": true,
+            "command": "sh \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/claude-pushover.sh\" failed"
+          }
+        ]
+      }
+    ]
+  },
+{{- end }}
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": 1000000
+    }
+  },
+  "remoteControlAtStartup": true
+}

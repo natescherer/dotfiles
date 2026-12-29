@@ -31,7 +31,8 @@ Currently managed:
 - [Claude](https://claude.com/) 🐧 🍎 🪟
   - Config Files
     - [chezmoi/dot_config/claude/CLAUDE.md.tmpl](chezmoi/dot_config/claude/CLAUDE.md.tmpl)
-    - [chezmoi/dot_config/claude/settings.json](chezmoi/dot_config/claude/settings.json)
+    - [chezmoi/.chezmoitemplates/claude/settings.json](chezmoi/.chezmoitemplates/claude/settings.json)
+    - [chezmoi/dot_config/claude/settings.json.tmpl](chezmoi/dot_config/claude/settings.json.tmpl)
 - [Clocker](https://abhishekbanthia.com/clocker/) 🍎
   - Notes
     - Configuration is imported via script [chezmoi/.chezmoiscripts/31-macos/run_onchange_defaults-importer.sh.tmpl](chezmoi/.chezmoiscripts/31-macos/run_onchange_defaults-importer.sh.tmpl)
@@ -229,6 +230,8 @@ creates, changes, or deletes the files below.
 | `Documents\PowerShell\profile.{internal,local}.ps1` | PowerShell config, loaded after the same layer's aliases |
 | `~/.config/git/config.{internal,local}` | Git config |
 | `~/.ssh/config.{internal,local}` | SSH config, on Linux and macOS |
+| `~/.config/claude/settings.{internal,local}.json` | Claude Code settings, applied by `chezmoi apply`; lists combine instead of overriding |
+| `~/.config/claude/rules/{internal,local}.md` | Claude Code instructions, loaded alongside `CLAUDE.md`; neither layer overrides the other |
 | `~/.config/chezmoi-overlays/editors.{internal,local}.jsonc` | Visual Studio Code and VSCodium settings and extensions, applied by `chezmoi apply` |
 
 The editor files use this format, where every key is optional:
