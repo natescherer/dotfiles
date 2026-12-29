@@ -1,5 +1,10 @@
 ## WARNING: This file is chezmoi-managed and should not be manually edited!
 
+# Local, then internal, config (skipped if absent; first, since SSH uses the first value it finds
+# for each option)
+Include config.local
+Include config.internal
+
 {{- if and .isPersonal .isWorkstation }}
 IdentityAgent "{{ template "bitwarden-ssh-agent-sock" . }}"
 {{- end }}

@@ -18,11 +18,6 @@ $PSStyle.Formatting.CustomTableHeaderLabel = $PSStyle.Formatting.TableHeader
 # Import Docker helpers
 . $(Join-Path $PSScriptRoot "docker.ps1")
 
-# Import local aliases (if present)
-if (Test-Path $(Join-Path $PSScriptRoot "aliases.local.ps1")) {
-  . $(Join-Path $PSScriptRoot "aliases.local.ps1")
-}
-
 # Runtime checks (not template-time {{"{{"}} if lookPath }} gates): winget configure installs
 # mise and Starship later in the same chezmoi apply run, so a template-time check would
 # bake in "not found" on a fresh machine and require a second apply to pick it up. Checking
@@ -46,7 +41,9 @@ if (Get-Module -ListAvailable -Name PSFzf) {
   Set-PsFzfOption -TabExpansion
 }
 
-# Import local config (if present; last, so it can override anything above)
-if (Test-Path $(Join-Path $PSScriptRoot "profile.local.ps1")) {
-  . $(Join-Path $PSScriptRoot "profile.local.ps1")
+# Import internal, then local, config (if present; last, so they can override anything above)
+foreach ($Overlay in "aliases.internal.ps1", "profile.internal.ps1", "aliases.local.ps1", "profile.local.ps1") {
+  if (Test-Path $(Join-Path $PSScriptRoot $Overlay)) {
+    . $(Join-Path $PSScriptRoot $Overlay)
+  }
 }

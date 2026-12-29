@@ -210,18 +210,25 @@ Currently managed:
     - [chezmoi/dot_config/zsh/dot_zshrc.tmpl](chezmoi/dot_config/zsh/dot_zshrc.tmpl)
     - [chezmoi/dot_zshenv.tmpl](chezmoi/dot_zshenv.tmpl)
 
-## Local Overrides
+## Overrides
 
-Settings that belong to one machine go in local files that chezmoi never creates, changes, or deletes.
-Each is optional.
+Two optional layers extend this config without editing the files it manages:
 
-| File | Holds |
+- **`.internal`**: settings a team shares, supplied by a separate, private chezmoi repo
+- **`.local`**: settings for one user or machine, written by hand
+
+Local overrides internal, and internal overrides this repo. This repo never
+creates, changes, or deletes the files below.
+
+| Files | Notes |
 | --- | --- |
-| `~/.config/zsh/.zshenv.local` | Environment variables, for every Zsh process including scripts; `export` each one |
-| `~/.config/zsh/.zshrc.local` | Interactive Zsh config, loaded last |
-| `~/.config/zsh/.zsh-aliases.local` | Zsh aliases, loaded before mise, Starship, and Sheldon plugins |
-| `Documents\PowerShell\profile.local.ps1` | PowerShell config, loaded last |
-| `Documents\PowerShell\aliases.local.ps1` | PowerShell aliases, loaded before mise, Starship, and PSFzf |
+| `~/.config/zsh/.zshenv.{internal,local}` | Environment variables, for every Zsh process including scripts; `export` each one |
+| `~/.config/zsh/.zsh-aliases.{internal,local}` | Zsh aliases |
+| `~/.config/zsh/.zshrc.{internal,local}` | Interactive Zsh config, loaded after the same layer's aliases |
+| `Documents\PowerShell\aliases.{internal,local}.ps1` | PowerShell aliases |
+| `Documents\PowerShell\profile.{internal,local}.ps1` | PowerShell config, loaded after the same layer's aliases |
+| `~/.config/git/config.{internal,local}` | Git config |
+| `~/.ssh/config.{internal,local}` | SSH config, on Linux and macOS |
 
 ## Loading this Config
 

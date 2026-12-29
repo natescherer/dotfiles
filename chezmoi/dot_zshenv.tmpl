@@ -45,7 +45,10 @@ export LS_COLORS="di=1;36:ln=35:so=32:pi=33:ex=31:bd=34;46:cd=34;43:su=30;41:sg=
 export ZDOTDIR="$XDG_CONFIG_HOME/zsh" # Zsh: Repoint config from home
 export ZSH_CACHE_DIR="$XDG_CACHE_HOME/zsh" # Zsh: Repoint cache from home
 
-# Source local environment variables (if present; last, so they can override anything above)
-if [[ -r ${ZDOTDIR}/.zshenv.local ]]; then
-  source ${ZDOTDIR}/.zshenv.local
-fi
+# Source internal, then local, environment variables (if present; last, so they can override anything above)
+for overlay in ${ZDOTDIR}/.zshenv.{internal,local}; do
+  if [[ -r $overlay ]]; then
+    source $overlay
+  fi
+done
+unset overlay
