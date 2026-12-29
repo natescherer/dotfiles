@@ -210,6 +210,19 @@ Currently managed:
     - [chezmoi/dot_config/zsh/dot_zshrc.tmpl](chezmoi/dot_config/zsh/dot_zshrc.tmpl)
     - [chezmoi/dot_zshenv.tmpl](chezmoi/dot_zshenv.tmpl)
 
+## Local Overrides
+
+Settings that belong to one machine go in local files that chezmoi never creates, changes, or deletes.
+Each is optional.
+
+| File | Holds |
+| --- | --- |
+| `~/.config/zsh/.zshenv.local` | Environment variables, for every Zsh process including scripts; `export` each one |
+| `~/.config/zsh/.zshrc.local` | Interactive Zsh config, loaded last |
+| `~/.config/zsh/.zsh-aliases.local` | Zsh aliases, loaded before mise, Starship, and Sheldon plugins |
+| `Documents\PowerShell\profile.local.ps1` | PowerShell config, loaded last |
+| `Documents\PowerShell\aliases.local.ps1` | PowerShell aliases, loaded before mise, Starship, and PSFzf |
+
 ## Loading this Config
 
 - [Devcontainers](docs/setup/devcontainer.md) 🐧

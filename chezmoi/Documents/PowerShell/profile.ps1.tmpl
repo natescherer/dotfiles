@@ -19,8 +19,8 @@ $PSStyle.Formatting.CustomTableHeaderLabel = $PSStyle.Formatting.TableHeader
 . $(Join-Path $PSScriptRoot "docker.ps1")
 
 # Import local aliases (if present)
-if (Test-Path $(Join-Path $PSScriptRoot "aliases-local.ps1")) {
-  . $(Join-Path $PSScriptRoot "aliases-local.ps1")
+if (Test-Path $(Join-Path $PSScriptRoot "aliases.local.ps1")) {
+  . $(Join-Path $PSScriptRoot "aliases.local.ps1")
 }
 
 # Runtime checks (not template-time {{"{{"}} if lookPath }} gates): winget configure installs
@@ -44,4 +44,9 @@ if (Get-Module -ListAvailable -Name PSFzf) {
   Import-Module PSFzf
   Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+t' -PSReadlineChordReverseHistory 'Ctrl+r'
   Set-PsFzfOption -TabExpansion
+}
+
+# Import local config (if present; last, so it can override anything above)
+if (Test-Path $(Join-Path $PSScriptRoot "profile.local.ps1")) {
+  . $(Join-Path $PSScriptRoot "profile.local.ps1")
 }

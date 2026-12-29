@@ -46,7 +46,7 @@ setopt INTERACTIVE_COMMENTS     # allow comments in interactive shells
 source ${ZDOTDIR}/.zsh-aliases
 
 # Source local aliases (if present)
-[[ -r ${ZDOTDIR}/.zsh-aliases-local ]] && source ${ZDOTDIR}/.zsh-aliases-local
+[[ -r ${ZDOTDIR}/.zsh-aliases.local ]] && source ${ZDOTDIR}/.zsh-aliases.local
 
 {{ if lookPath "mise" -}}
 # Activate mise
@@ -61,3 +61,9 @@ eval "$(sheldon --profile default source)"
 
 # Activate fzf
 source <(fzf --zsh)
+
+# Source local config (if present; last, so it can override anything above). An if block, since a
+# failed [[ ]] && as the last command would start every shell with a non-zero exit status.
+if [[ -r ${ZDOTDIR}/.zshrc.local ]]; then
+  source ${ZDOTDIR}/.zshrc.local
+fi
