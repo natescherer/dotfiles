@@ -123,6 +123,16 @@ extension_sets = ["python", "jupyter"]
 extensions = []
 
 [[vscode.profiles]]
+name = "Rust"
+icon = "magnet"
+settings_files = [".chezmoitemplates/editors/reusable-settings/core.json", ".chezmoitemplates/editors/profile-settings/rust.json"]
+extension_sets = []
+extensions = [
+  "rust-lang.rust-analyzer",  # Rust language server, runs Clippy and rustfmt
+  "vadimcn.vscode-lldb",  # CodeLLDB debugger for Rust
+]
+
+[[vscode.profiles]]
 name = "Terraform"
 icon = "paintcan"
 settings_files = [".chezmoitemplates/editors/reusable-settings/core.json", ".chezmoitemplates/editors/profile-settings/python.json", ".chezmoitemplates/editors/profile-settings/terraform.json"]
